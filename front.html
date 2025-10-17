@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Multi-Alarm Clock</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #111;
+      color: #0f0;
+      text-align: center;
+      padding-top: 60px;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    .date {
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px;
+      font-size: 1rem;
+    }
+    #alarms {
+      margin-top: 30px;
+    }
+    .alarm-entry {
+      margin: 10px auto;
+      background: #222;
+      padding: 10px;
+      width: 60%;
+      border-radius: 8px;
+    }
+    .alarm-entry button {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="clock">00:00:00</h1>
+  <div class="date" id="date"></div>
+
+  <div>
+    <input type="time" id="alarmTime">
+    <select id="alarmSoundSelect">
+      <option value="alarm-327234.mp3">Beep 1</option>
+      <option value="germany-eas-alarm-1945-242750.mp3">Beep 2</option>
+      <option value="thailand-eas-alarm-2006-266492.mp3">Chime</option>
+    </select>
+    <button onclick="addAlarm()">Add Alarm</button>
+  </div>
+
+  <div id="alarms">
+    <h3>Set Alarms</h3>
+    <div id="alarmList"></div>
+  </div>
+
+  <audio id="alarmAudio" preload="auto"></audio>
+  
+
+
+  <script>
+    const clock = document.getElementById("clock");
+    const date = document.getElementById("date");
+    const alarmList = document.getElementById("alarmList");
+    const alarmAudio = document.getElementById("alarmAudio");
+
+    let alarms = [];
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const currentTime = `${h}:${m}`;
+      clock.textContent = `${h}:${m}:${s}`;
+      date.textContent = now.toDateString();
+
+      // Check all alarms
+      alarms.forEach((alarm, index) => {
+        if (!alarm.rang && alarm.time === currentTime) {
+          alarmAudio.src = alarm.sound;
+          alarmAudio.play();
+          alert(`⏰ Alarm for ${alarm.time} is ringing!`);
+          alarm.rang = true;
+        }
+      });
+    }
+
+    function addAlarm() {
+      const time = document.getElementById("alarmTime").value;
+      const sound = document.getElementById("alarmSoundSelect").value;
+      if (time) {
+        alarms.push({ time, sound, rang: false });
+        renderAlarms();
+      }
+    }
+
+    function deleteAlarm(index) {
+      alarms.splice(index, 1);
+      renderAlarms();
+    }
+
+    function renderAlarms() {
+      alarmList.innerHTML = '';
+      alarms.forEach((alarm, index) => {
+        const div = document.createElement("div");
+        div.className = "alarm-entry";
+        div.innerHTML = `
+          ⏰ Time: ${alarm.time} | 🔊 Sound: ${alarm.sound}
+          <button onclick="deleteAlarm(${index})">Delete</button>
+        `;
+        alarmList.appendChild(div);
+      });
+    }
+
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
